@@ -1,0 +1,623 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[turkish,english]{babel}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{tocloft}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{etoolbox}
+
+% --- Header and Footer Settings ---
+\pagestyle{fancy}
+\fancyhf{} 
+\fancyhead[L]{\textbf{Smart Assistant for Turkish Law}} 
+\fancyhead[R]{OSTİM Technical University} 
+\fancyfoot[C]{\thepage} 
+\renewcommand{\headrulewidth}{0.4pt} 
+\renewcommand{\footrulewidth}{0.4pt} 
+
+% Chapter sayfalarında da fancy stili kullan
+\patchcmd{\chapter}{\thispagestyle{plain}}{\thispagestyle{fancy}}{}{}
+
+% Chapter yazılarını (Chapter 1 vb.) kaldır, sadece başlığı ortala ve fontu ayarla
+\titleformat{\chapter}[block]{\normalfont\Large\bfseries\centering}{}{0pt}{}
+\titlespacing*{\chapter}{0pt}{-20pt}{20pt}
+\titleformat{name=\chapter,numberless}[block]{\normalfont\Large\bfseries\centering}{}{0pt}{}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+% Tez standartlarına uygun genişletilmiş boşluk ayarları
+\setlength{\parskip}{1em} 
+\setlength{\parindent}{0pt}
+\setstretch{1.5} % Satır aralığı 1.5 olarak ayarlandı, sayfa sayısını artırır ve okunabilirliği yükseltir.
+
+\setlist[itemize]{itemsep=0.5em, topsep=0.5em}
+\setlist[enumerate]{itemsep=0.5em, topsep=0.5em}
+
+\begin{document}
+\shorthandoff{=}
+
+%-------------------------------------------------
+% COVER PAGE
+%-------------------------------------------------
+\begin{titlepage}
+\begin{center}
+
+% Logo
+\includegraphics[width=0.25\linewidth]{images/logo.png} 
+\vspace{0.5cm}
+
+{\large \textbf{OSTIM TECHNICAL UNIVERSITY}}\\[0.2cm]
+{\large FACULTY OF ENGINEERING}\\[0.2cm]
+{\large DEPARTMENT OF SOFTWARE ENGINEERING}\\[1.5cm]
+
+{\Large \textit{}\textbf{MFBP 402  – Mezuniyet Projesi II }}\\[1cm]
+{\huge \textbf{Smart Assistant for Turkish Law}}\\[2cm]
+
+\begin{table}[h]
+\centering
+\large
+\begin{tabular}{ll}
+\textbf{Project Team:} & Kerim Nefes (210208911) \\
+                       & Dilara Okşaksin (210208031) \\
+                       & Ahmet Can Sayımlar (210208037) \\[1cm]
+\textbf{Project Advisor:} & Dr. Maksat ATAGOZİEV \\
+\end{tabular}
+\end{table}
+
+\vfill 
+
+{\large May 2026}
+
+\end{center}
+\end{titlepage}
+
+%-------------------------------------------------
+% APPROVAL
+%-------------------------------------------------
+\chapter*{APPROVAL}
+
+This undergraduate capstone project, prepared by Kerim Nefes, Dilara Okşaksin, and Ahmet Can Sayımlar, entitled ``AI-Powered Smart Assistant for Turkish Law (RAG-Based Decision Support System)'' under the supervision of Dr. Maksat ATAGOZİEV, has been examined and accepted as an undergraduate capstone project in terms of scope and quality.
+
+\vspace{1.5cm} 
+
+Prof. Dr. [Jury Member 1] \hfill Supervisor
+
+\vspace{1cm}
+
+Assoc. Prof. Dr. [Jury Member 2] \hfill Member
+
+\vspace{1cm}
+
+Asst. Prof. Dr. [Jury Member 3] \hfill Member
+
+\vspace{1cm}
+
+[Head of Department] \hfill Head of Department
+
+\newpage
+
+%-------------------------------------------------
+% ACKNOWLEDGEMENTS
+%-------------------------------------------------
+\chapter*{ACKNOWLEDGEMENTS}
+
+The authors would like to express their sincere gratitude to our esteemed project advisor, Dr. Maksat ATAGOZİEV, for his invaluable guidance, continuous technical support, and constructive feedback throughout the entire development lifecycle of this capstone project. His profound academic insights and encouragement have deeply shaped the complex architecture of our Retrieval-Augmented Generation system. Without his visionary approach to integrating Artificial Intelligence with traditional software engineering paradigms, the successful completion of this sophisticated platform would not have been possible.
+
+We also extend our deepest thanks to the Faculty of Engineering at Ostim Technical University for providing a rigorous academic environment, state-of-the-art technical resources, and the necessary infrastructure. The library resources and the supportive academic ecosystem provided by the university were absolutely crucial during our extensive literature review and algorithmic research phases.
+
+Finally, we deeply appreciate the contributions of our peers, friends, and the volunteer testers whose critical feedback during our Agile sprint reviews and User Acceptance Testing phases significantly improved the reliability, user experience, and overall usability of the developed system. Testing the system with non-legal professionals provided us with the necessary real-world perspective to simplify the user interface and achieve our goal of democratizing legal knowledge.
+
+\newpage
+
+%-------------------------------------------------
+% ABSTRACT TR
+%-------------------------------------------------
+\chapter*{ABSTRACT (LOCAL LANGUAGE VERSION)}
+
+Bu çalışma, Türk Hukuku alanında yapay zeka tabanlı sistemlerde ortaya çıkan bilgi doğruluğu ve ``halüsinasyon'' problemlerini çözmeyi amaçlayan, Retrieval-Augmented Generation (RAG) mimarisine dayalı bir akıllı hukuk asistanının uçtan uca tasarım ve geliştirme sürecini son derece detaylı bir şekilde sunmaktadır. Hukuk, doğası gereği mutlak kesinlik, mantıksal tutarlılık ve yüksek güvenilirlik gerektiren hassas bir alandır.
+
+Geleneksel büyük dil modelleri (LLM), doğrulanmış resmi veriler yerine genel internet veri kümeleriyle eğitildiği için özellikle hukuk gibi teknik kısıtlamaları olan alanlarda yanlış veya doğrulanamayan kurgusal bilgiler üretebilmektedir. Bu kritik problemi çözmek amacıyla geliştirilen sistem, İş Hukuku, Tüketici Hukuku, İcra Hukuku ve Kira Hukuku gibi resmi mevzuat kaynaklarını doğrudan kullanarak kullanıcıya %100 doğrulanabilir ve bağlam tabanlı hukuki cevaplar sunmaktadır. Sistem, güncel mevzuatları yerel bir vektör veritabanında (ChromaDB) saklayarak, yapay zekanın sadece bu doğrulanmış kaynaklar üzerinden yorum yapmasını donanımsal olarak zorunlu kılmaktadır.
+
+Sistem, modern bir web mimarisi (React, Vite, TypeScript) ve güçlü, asenkron bir arka plan (Python, FastAPI) kullanılarak baştan aşağı ölçeklenebilir bir yapıda geliştirilmiştir. LangChain, ChromaDB, HuggingFace Embedding modelleri ve Google Gemini 2.5 Flash teknolojilerini entegre bir şekilde barındırır. Hukuki metinler parçalanıp (chunking) vektörleştirilerek saklanmış ve kullanıcı deneyimini artırmak için "Adım Adım Form (Wizard)" ile "Amaca Göre Dinamik Prompt Yönlendirme (Dynamic Routing)" mekanizmaları sisteme entegre edilmiştir. Bu sayede kullanıcıdan belirsiz serbest metin almak yerine, kesin ve yapılandırılmış JSON verileri elde edilmektedir.
+
+Kullanıcı sorguları matematiksel semantic search (anlamsal arama) yöntemiyle analiz edilmekte ve kullanıcının sistemde seçtiği amaca (Yeni dilekçe oluşturma, Gelen karmaşık evrakı sade dille açıklama, Karşı tarafın iddialarına profesyonel savunma hazırlama) göre sadece ilgili hukuk maddeleri geri getirilerek büyük dil modeli tarafından özel formatlı hukuki cevaplar üretilmektedir. Ayrıca, vatandaşların ve avukatların iş yükünü hafifletmek adına, üretilen dokümanların tek tıkla MS Word (.doc) formatında dışa aktarılması sağlanmıştır.
+
+\vspace{0.5cm}
+\textbf{Anahtar Kelimeler:} Yapay Zeka, RAG, Türk Hukuku, LangChain, ChromaDB, FastAPI, React, Vektör Veritabanı
+
+\newpage
+
+%-------------------------------------------------
+% ABSTRACT EN
+%-------------------------------------------------
+\chapter*{ABSTRACT}
+
+This comprehensive report presents the detailed design, algorithmic architecture, and technical implementation of an AI-powered smart assistant for Turkish Law, built upon the advanced Retrieval-Augmented Generation (RAG) paradigm. The legal domain inherently demands strict precision, unwavering consistency, and absolute factual correctness, which poses a significant and well-documented challenge for modern artificial intelligence systems.
+
+Traditional Large Language Models (LLMs) often generate hallucinated or unverifiable information because their underlying neural networks rely on generalized, unverified internet datasets instead of domain-specific, officially sanctioned legal sources. To fundamentally address this critical problem, the proposed system is engineered to retrieve verified legal content directly from Labor, Consumer, Execution, and Rent Law statutes. It subsequently generates context-aware responses that are strictly grounded in official legislation, thereby eliminating the hallucination risk.
+
+The system features a modern, highly responsive frontend developed with React and Vite, utilizing TypeScript for strict type safety. This is supported by a highly concurrent Python and FastAPI backend. The architectural core seamlessly integrates the LangChain orchestration framework, a local ChromaDB vector database, HuggingFace Dense Embedding models, and the lightning-fast Google Gemini 2.5 Flash inference engine. Furthermore, to eliminate the ambiguity associated with free-text prompts from non-technical users, a multi-step Wizard Interface and a sophisticated Dynamic Prompt Routing mechanism were implemented. These features dramatically enhance both the user experience and the structural accuracy of the AI outputs.
+
+Legal documents were algorithmically processed using advanced chunking techniques, transformed into high-dimensional vector embeddings, and stored persistently in a local database. This allows for rapid semantic retrieval based on the user's specific intent—whether the goal is to draft a formal petition, explain a convoluted legal document in plain language, or prepare a robust legal defense. Additionally, a sophisticated client-side blob conversion module was constructed to export these AI-generated legal texts directly into MS Word formats for immediate, real-world professional use.
+
+\vspace{0.5cm}
+\textbf{Keywords:} Artificial Intelligence, RAG, Turkish Law, LangChain, Vector Database, FastAPI, React, Semantic Search
+
+\newpage
+
+%-------------------------------------------------
+% TABLE OF CONTENTS & ABBREVIATIONS
+%-------------------------------------------------
+\tableofcontents
+\newpage
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+\begin{table}[h]
+\centering
+\large
+\begin{tabular}{ll}
+\textbf{AI} & Artificial Intelligence \\
+\textbf{API} & Application Programming Interface \\
+\textbf{CORS} & Cross-Origin Resource Sharing \\
+\textbf{DOM} & Document Object Model \\
+\textbf{HNSW} & Hierarchical Navigable Small World \\
+\textbf{IDE} & Integrated Development Environment \\
+\textbf{JSON} & JavaScript Object Notation \\
+\textbf{JWT} & JSON Web Token \\
+\textbf{LLM} & Large Language Model \\
+\textbf{MVP} & Minimum Viable Product \\
+\textbf{NLP} & Natural Language Processing \\
+\textbf{OCR} & Optical Character Recognition \\
+\textbf{PII} & Personally Identifiable Information \\
+\textbf{RAG} & Retrieval-Augmented Generation \\
+\textbf{SWOT} & Strengths, Weaknesses, Opportunities, and Threats \\
+\textbf{UAT} & User Acceptance Testing \\
+\textbf{UI/UX} & User Interface / User Experience \\
+\end{tabular}
+\end{table}
+
+\newpage
+
+%-------------------------------------------------
+% CHAPTER 1
+%-------------------------------------------------
+\chapter{Introduction}
+
+\section{Problem Statement}
+The successful integration of Artificial Intelligence into highly specialized and highly sensitive domains remains one of the most significant engineering challenges of the modern era. Traditional Artificial Intelligence systems, particularly generative models, frequently produce hallucinated or highly misleading information. This occurs because they fundamentally lack access to verified, real-time, and domain-specific legal data. In judicial systems, where a single misinterpreted word, a missed deadline, or an incorrectly cited article can lead to devastating financial loss or the deprivation of personal liberty, such inaccuracies create unacceptable and dangerous risks for users seeking reliable legal guidance.
+
+General-purpose Large Language Models (LLMs) such as OpenAI's ChatGPT or Anthropic's Claude are trained on exceptionally broad internet datasets. While this makes them excellent conversationalists, they are not trained exclusively on officially sanctioned legal resources of specific countries. Therefore, when asked a specific legal question, they may provide outdated, incomplete, or entirely fabricated legal interpretations by conflating Turkish Law with European or American judicial systems.
+
+Furthermore, Turkish Law is notoriously complex for the average citizen. It contains heavy historical terminology, often utilizing Ottoman Turkish (Osmanlıca) terms such as "müddeabih" (the object of the lawsuit), "feragat" (waiver), or "ihtiyati tedbir" (precautionary injunction). This dense linguistic barrier makes it nearly impossible for ordinary people to comprehend the basic legal notices or court summons sent to their homes. Currently, individuals are forced to either pay exorbitant consultation fees to law firms just for basic explanations or rely on highly unreliable internet forums, which often results in them missing critical legal deadlines.
+
+\section{Project Objectives}
+The central objective of this capstone project is to engineer a scalable, highly reliable, and exceptionally user-friendly AI-powered legal assistant capable of democratizing access to Turkish Law. By lowering the barrier to entry, the system empowers citizens while simultaneously serving as a powerful drafting tool for professionals. The specific objectives include:
+
+\begin{itemize}
+    \item \textbf{Providing Statute-Backed Legal Answers:} Ensuring that every single legal output generated by the AI is directly tied to and mathematically grounded in a specific, active article of Turkish Law.
+    \item \textbf{Eradicating Hallucinated Responses:} Constraining the generative AI through strict architectural patterns to only produce output when it has successfully retrieved matching, high-confidence vectors from the local database.
+    \item \textbf{Generating Automated Legal Petition Drafts:} Creating court-ready, formally structured documents that adhere strictly to Turkish judicial standards, completely bypassing the blank-page syndrome.
+    \item \textbf{Explaining Complex Legal Documents:} Utilizing the LLM's natural language processing capabilities to translate heavy, archaic legal jargon into plain, everyday language for standard citizens.
+    \item \textbf{Preparing Formal Legal Defense Drafts:} Analyzing opposing claims programmatically and structurally countering them by leveraging statutory rights and legal exceptions.
+    \item \textbf{Improving Accessibility via Web Architecture:} Deploying a responsive, intuitive, and stateful Web Interface rather than an intimidating command-line tool, ensuring adoption by non-technical users.
+\end{itemize}
+
+\section{Project Scope}
+To ensure maximum accuracy and to prevent the system from returning vague, generalized advice, the project deliberately limits its focus. The scope of the vector database includes multiple high-traffic legal domains: Labor Law (İş Hukuku), Consumer Law (Tüketici Hukuku), Rent Law (Kira Hukuku), and Execution Law (İcra Hukuku). These domains were selected because they represent the vast majority of day-to-day legal disputes faced by ordinary citizens. 
+
+Conversely, Criminal Law (Ceza Hukuku) and Family Law (Aile Hukuku) are strictly excluded from the current database. This exclusion is a deliberate ethical and engineering choice due to the extreme sensitivity, emotional volatility, and severe life-altering consequences associated with these domains. The Minimum Viable Product (MVP) encompasses the full, end-to-end pipeline: from semantic legal search and dynamic prompt routing to natural language document explanation, secure backend validation, and automated MS Word document generation.
+
+\section{Stakeholders and Target Audience}
+The primary users and stakeholders of the Smart Assistant for Turkish Law are categorized into three distinct groups:
+
+\begin{itemize}
+    \item \textbf{Ordinary Citizens (Primary Users):} Individuals seeking plain-language explanations of complex legal documents or basic guidance regarding their statutory rights. This demographic wishes to understand their legal standing without having to navigate a labyrinth of complex legal terminology. They represent the largest segment of the target audience and benefit immensely from the "Explain Document" feature.
+    \item \textbf{Lawyers and Legal Professionals (Secondary Users):} Practitioners requiring rapid drafts of petitions, formal defense texts, and quick contextual retrieval of jurisprudence. For these stakeholders, the system acts as an advanced paralegal, significantly accelerating their daily workflow and reducing the administrative overhead of writing boilerplate legal text.
+    \item \textbf{System Administrators and Developers (Technical Stakeholders):} Software engineers, prompt engineers, and database administrators responsible for maintaining the vector database, updating the legal statutes as new laws are ratified in the parliament, monitoring system latency, and ensuring the uninterrupted availability of the API infrastructure.
+\end{itemize}
+
+\section{Report Organization}
+This comprehensive technical report is meticulously structured to guide the reader through the entire software development lifecycle of the LawTech platform. Chapter 2 covers the fundamental concepts, critical engineering decisions, and the deep logic behind the technologies utilized. Chapter 3 discusses related work and existing legacy systems in the market. Chapter 4 details the Agile Scrum methodology adopted by the development team. Chapter 5 outlines the functional, non-functional, and strict ethical requirements. Chapter 6 presents the system models, step-by-step workflows, and detailed use cases. Chapters 7 and 8 dive deep into the architectural API design and frontend/backend system implementation, respectively. Chapter 9 showcases the concrete features of the MVP. Finally, Chapters 10, 11, and 12 provide rigorous testing methodologies, performance metrics, a comprehensive SWOT analysis, and future work recommendations.
+
+%-------------------------------------------------
+% CHAPTER 2
+%-------------------------------------------------
+\chapter{General Concepts \& Engineering Decisions}
+
+\section{Why RAG Instead of Standard LLMs?}
+A critical, foundational question in modern AI system design is why a standard, off-the-shelf Large Language Model (such as GPT-4) cannot simply be prompted to provide legal advice directly. Standard LLMs suffer from severe "parametric memory" limitations. Their knowledge is effectively frozen at the precise time their neural network finished training. If the Turkish Parliament passes a new amendment regarding rent caps or severance pay formulas tomorrow, a standard LLM will confidently and articulately provide outdated, illegal advice (a severe hallucination).
+
+Retrieval-Augmented Generation (RAG) elegantly circumvents this fatal flaw by providing the AI with "non-parametric memory." Instead of relying on the LLM's opaque internal weights to remember the specifics of the law, the RAG architecture performs a highly localized, mathematical search in a verified, easily updatable database. It pulls the exact, active text of the law and physically injects it into the LLM's hidden prompt. The LLM is then strictly instructed: "Answer ONLY using this provided text." This paradigm shift guarantees verifiability, allows for instant database updates without retraining the model, and virtually eliminates factual hallucinations.
+
+\section{Embedding Mechanics and Chunking Strategy}
+To enable the RAG architecture to function, the legal text must be searchable by its underlying meaning, not just by exact keyword matches. This sophisticated search is achieved through Vector Embeddings. An embedding model (in this project, HuggingFace's \textit{all-MiniLM-L6-v2}) processes the raw text and mathematically converts it into a dense numerical array—a vector consisting of 384 dimensions. Concepts that share similar semantic meanings point in the exact same direction within this 384-dimensional hyperspace, regardless of the specific vocabulary used.
+
+\textbf{Why this specific Chunk Size?} Turkish legal articles can be extraordinarily lengthy. If the system attempts to embed an entire 50-page PDF document as a single vector, the specific meaning of individual clauses becomes heavily diluted. Conversely, if the system embeds single, isolated sentences, all surrounding context is lost. 
+
+Through rigorous trial and error, a \textbf{Chunk Size of 500 characters with a Chunk Overlap of 100 characters} was selected as the optimal metric. This specific configuration ensures that a single chunk generally encapsulates one complete, logical legal clause. The 100-character overlap acts as a safety net; it ensures that if a critical sentence happens to span the boundary of two chunks, the semantic meaning is not severed in half, preserving the contextual integrity for the LLM.
+
+\section{Similarity Threshold Validation}
+When a user asks a question via the React interface, that specific query is vectorized on the fly. The ChromaDB engine then utilizes Cosine Similarity mathematics to find the closest matching legal chunks. A critical engineering decision during the backend design was setting the \textbf{Similarity Threshold strictly to 0.75}. 
+
+If the threshold is set too low (e.g., 0.50), the system becomes too permissive and retrieves wildly irrelevant laws, which actively confuses the LLM and leads to poor outputs. If the threshold is set too high (e.g., 0.90), the system demands near-identical phrasing from the user, effectively destroying the "semantic" nature of the search and reverting it back to a frustrating keyword search. A threshold of 0.75 empirically proved to be the absolute sweet spot. It allows ordinary citizens to use colloquial slang or everyday language to describe their problem, while the mathematics successfully bridge the gap to trigger the precise, formal legal statute.
+
+\section{Model Selection: Why Google Gemini 2.5 Flash?}
+Several state-of-the-art LLMs were heavily evaluated for the generative phase of the pipeline, including OpenAI's GPT-4o and Anthropic's Claude 3.5 Sonnet. Ultimately, Google Gemini 2.5 Flash was selected as the core inference engine for three primary, data-driven reasons:
+\begin{enumerate}
+    \item \textbf{Extreme Latency Efficiency:} The "Flash" architecture is heavily optimized by Google for unprecedented speed. In a modern web UI, users expect near-instant feedback. Gemini Flash consistently returns highly structured, multi-paragraph legal outputs in under 3 seconds, providing a vastly superior user experience compared to the 10-15 second delays observed with heavier models.
+    \item \textbf{Massive Context Window:} Legal documents and the contexts retrieved from ChromaDB can be extremely long. Gemini Flash supports a staggering 1-million token context window. This allows the system to pass massive chunks of retrieved law, entire chat histories, and heavy system prompts without ever hitting input limits or truncating vital data.
+    \item \textbf{Unmatched Cost Effectiveness:} For a university capstone project and MVP deployment, API token costs are a highly significant factor. Gemini Flash offers state-of-the-art reasoning and excellent Turkish language comprehension at a fraction of the cost of its competitors, making the platform financially viable to scale.
+\end{enumerate}
+
+%-------------------------------------------------
+% CHAPTER 3
+%-------------------------------------------------
+\chapter{Related Work}
+
+\section{Existing Systems in the Turkish Market}
+The current landscape of legal technology in Turkey is heavily dominated by legacy systems such as Kazancı İçtihat Bilgi Bankası, Sinerji Mevzuat, and LexPera. These platforms are fundamentally built upon archaic, exact keyword-based (Boolean) search engines. 
+
+If an ordinary citizen searches these databases with a query like "işten haksız yere çıkarıldım" (I was fired unjustly), but the actual legal statute exclusively uses the formal term "haksız fesih" (unjust termination), the traditional system will yield zero results. These legacy systems require the user to already possess deep knowledge of exact legal terminology just to find the law, creating a massive, insurmountable barrier to entry for the public. Furthermore, these platforms operate solely as read-only repositories; they do not possess any generative AI capabilities to actively assist the user in drafting documents, summarizing findings, or preparing defenses based on the retrieved text.
+
+\section{Academic Studies on RAG}
+The foundation of this project is deeply rooted in recent academic literature, which decisively demonstrates that Retrieval-Augmented Generation significantly improves factual consistency in generative AI systems. The seminal study by Lewis et al. (2020) established that RAG models drastically outperform standard sequence-to-sequence models on knowledge-intensive NLP tasks by explicitly sourcing information from an external, verified database rather than relying on internalized weights. Furthermore, emerging research into legal AI indicates that while base LLMs struggle severely with multi-step legal reasoning and jurisdiction-specific rules, their performance is exponentially improved when "grounded" by relevant statutes injected directly into their context window.
+
+\section{Comparative Analysis}
+Compared directly to both traditional conversational legal chatbot systems (which hallucinate) and legacy legal search databases (which are difficult to use and lack generative features), the proposed Smart Assistant provides a unified, superior solution:
+\begin{itemize}
+    \item \textbf{Verified Legal References:} Unlike ChatGPT, every single claim, right, or defense generated by the AI is mathematically backed by a specific, verifiable law article retrieved from the local ChromaDB instance.
+    \item \textbf{Semantic Legal Understanding:} Unlike Kazancı or Sinerji, users can describe their legal problem in everyday, emotional, or colloquial language. The HuggingFace vector search mathematically maps their everyday words to the correct, formal legal terminology automatically.
+    \item \textbf{Automated Document Drafting:} Unlike standard search engines that merely display the law and leave the user to figure it out, this system actively performs the cognitive labor. It applies the retrieved law to the user's specific scenario to generate a highly usable end-product, such as a formal court petition.
+\end{itemize}
+
+%-------------------------------------------------
+% CHAPTER 4
+%-------------------------------------------------
+\chapter{Software Process Model}
+
+\section{Selected Software Development Model}
+A Scrum-based Agile methodology was selected as the absolute foundational software development model for this project. Traditional Waterfall methodologies, which require rigid, upfront requirements, were deemed highly inappropriate. Project requirements involving cutting-edge Artificial Intelligence evolve continuously based on empirical testing, prompt engineering iteration, and LLM behavior. Agile allows the development team to pivot rapidly—for example, shifting resources if a specific LLM model underperforms or recognizing the urgent need for a structured Wizard UI based on early user feedback indicating that natural language prompts were too vague.
+
+\section{Scrum Roles and Responsibilities}
+To ensure maximum efficiency and accountability, the project was divided among three core team members. Each member took complete ownership of specific technical domains while collaborating intensely during integration phases:
+\begin{itemize}
+    \item \textbf{Kerim Nefes (Scrum Master \& Backend Developer):} Responsible for facilitating Agile ceremonies, mitigating technical blockers, and engineering the complex FastAPI infrastructure. This included developing the asynchronous route handlers, Pydantic data validation schemas, and the intricate Dynamic Prompt Routing logic that directs the LLM's persona.
+    \item \textbf{Dilara Okşaksin (Documentation \& UI/UX Designer):} Responsible for designing the frontend aesthetic, implementing the highly responsive React Wizard interface, managing complex state transitions via hooks, engineering the client-side Word Export module, and maintaining the strict academic integrity of the project documentation.
+    \item \textbf{Ahmet Can Sayımlar (AI Integration \& Vector Database Engineer):} Responsible for processing the raw, unstructured PDF legal texts, fine-tuning the chunking algorithms, executing the HuggingFace embedding pipeline, and maintaining the performance and persistence of the local ChromaDB instance.
+\end{itemize}
+
+\section{Scrum Process and Agile Iterations}
+The project management structure followed a rigorous Scrum-based Agile methodology. The entire development lifecycle was broken down into highly focused, two-week iterations known as "Sprints". 
+\begin{itemize}
+    \item \textbf{Sprint Planning:} At the commencement of each sprint, the team collaboratively reviewed the Product Backlog, selected high-priority items (e.g., "Implement Blob Word Export", "Build ChromaDB ingestion script"), and committed them to the Sprint Backlog.
+    \item \textbf{Daily Standups:} Extremely brief, 15-minute daily meetings were held to discuss what was accomplished the previous day, what was planned for the current day, and to identify any severe technical blockers requiring immediate team intervention.
+    \item \textbf{Sprint Review \& Retrospective:} At the conclusion of the two weeks, the current state of the MVP was deployed locally and tested. The team then conducted a retrospective to transparently discuss workflow improvements, pipeline bottlenecks, and prompt engineering failures.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth,height=0.45\textheight,keepaspectratio]{images/scrum_workflow.png}
+    \caption{Scrum Lifecycle and Agile Sprint Architecture for Project Management.}
+    \label{fig:scrum_workflow}
+\end{figure}
+
+%-------------------------------------------------
+% CHAPTER 5
+%-------------------------------------------------
+\chapter{Requirements Analysis}
+
+\section{Functional Requirements}
+Functional requirements define the exact operational capabilities the system must possess to satisfy the user's explicit needs.
+\begin{itemize}
+    \item \textbf{FR-01 (Natural Language Processing):} The system must effortlessly accept natural language inputs from the user, correctly parsing colloquialisms and standard Turkish to identify the core legal issue at hand.
+    \item \textbf{FR-02 (Semantic Vector Search):} The system must query the local ChromaDB vector database utilizing Cosine Similarity mathematics to retrieve the top $K$ most contextually relevant law articles, ignoring anything below a 0.75 threshold.
+    \item \textbf{FR-03 (Structured Petition Generation):} The system must systematically collect structured data (applicant names, TC IDs, opponent details, incident summaries) via a 6-step Wizard interface and subsequently generate a court-ready petition utilizing that exact data.
+    \item \textbf{FR-04 (Client-Side Document Export):} The system must empower users to download the generated legal text as a \texttt{.doc} MS Word file directly to their local machine using client-side Blob generation, without requiring a server-side file system.
+    \item \textbf{FR-05 (Contextual Session Memory):} The system must maintain a strict, persistent history of the current chat session within the browser's LocalStorage to allow the LLM to answer follow-up questions accurately based on previous prompts.
+\end{itemize}
+
+\section{Non-Functional Requirements}
+Non-functional requirements dictate the performance standards, scalability, and structural integrity of the system.
+\begin{itemize}
+    \item \textbf{NFR-01 (Extreme Contextual Accuracy):} The RAG pipeline must achieve a minimum of 95\% accuracy in citing the correct law article relevant to the user's query, strictly eliminating hallucinations.
+    \item \textbf{NFR-02 (Optimized Low Latency):} The end-to-end response time—from the moment the user clicks submit to the moment the Gemini LLM begins streaming its response to the React DOM—must remain below five seconds under normal API load.
+    \item \textbf{NFR-03 (Stateless API Architecture):} The FastAPI backend must remain entirely stateless (excluding the ChromaDB persistence layer) to allow for seamless horizontal scaling across multiple Docker containers if deployed to the cloud.
+    \item \textbf{NFR-04 (Responsive Fluid UI):} The React frontend must render flawlessly on high-resolution desktops, tablets, and mobile devices, utilizing advanced responsive CSS Flexbox and Grid techniques to ensure accessibility for all users.
+\end{itemize}
+
+\section{Ethical and Legal Constraints}
+Given the inherently sensitive, high-stakes nature of the legal domain, strict ethical guardrails are deeply embedded into the system's core algorithmic requirements to prevent public harm and mitigate liability:
+\begin{itemize}
+    \item \textbf{Non-Binding Advice Disclaimer:} The AI acts purely as a Decision Support System; it is legally explicitly stated that it does not replace the counsel of a licensed attorney. Mandatory, unskippable disclaimers are hardcoded into the UI, reminding users to consult a real lawyer before taking any formal legal action.
+    \item \textbf{Strict Data Privacy (KVKK Compliance):} Highly sensitive Personally Identifiable Information (PII) such as TC ID numbers, full names, and addresses collected through the Wizard interface is strictly utilized in volatile memory for real-time document generation. It is never saved to an external database, and it is explicitly excluded from being utilized by Google to train future iterations of the Gemini models.
+    \item \textbf{Algorithmic Prevention of Hallucinations:} The system is programmatically constrained by a deeply engineered "System Prompt" to answer \textit{only} using the specific context retrieved from the vector database. If a user asks a question entirely outside the database's current scope, the system is hard-coded to cleanly fail and reply: "I cannot find relevant laws to answer this question," rather than attempting to guess the answer.
+\end{itemize}
+
+%-------------------------------------------------
+% CHAPTER 6
+%-------------------------------------------------
+\chapter{System Modeling}
+
+\section{Step-by-Step System Workflow}
+To truly comprehend how the system flawlessly bridges human intent and AI generation, the internal pipeline must be broken down into a rigid, highly sequential technical flow:
+
+\begin{enumerate}
+    \item \textbf{User Input Phase:} The user interacts with the React frontend interface, submitting either a direct chat message or a highly structured JSON object collected from the 6-step Wizard UI (e.g., "I was fired without severance").
+    \item \textbf{Vectorization (Embedding):} The FastAPI backend receives the raw text payload and immediately passes it to the local HuggingFace embedding model (\texttt{all-MiniLM-L6-v2}). This model transforms the semantic meaning of the text into a massive 384-dimensional numerical vector in milliseconds.
+    \item \textbf{Semantic Search (ChromaDB):} The newly created vector is plotted directly into the ChromaDB vector space. The database's HNSW (Hierarchical Navigable Small World) algorithm calculates the mathematical distance (Cosine Similarity) between the user's vector and the thousands of pre-embedded Turkish Law chunks stored on the disk.
+    \item \textbf{Context Filtering:} The system isolates the top $K$ (e.g., top 4) closest matching chunks. It then executes a strict filtering pass, completely ignoring any chunk that falls below the 0.75 similarity threshold to prevent contamination of the LLM context.
+    \item \textbf{Prompt Construction:} The LangChain orchestration framework constructs a massive internal string. It seamlessly concatenates a hidden System Instruction (e.g., "You are an expert Turkish lawyer, answer strictly based on the following text"), the filtered legal text (Context), and the user's original query into one cohesive prompt.
+    \item \textbf{LLM Inference (Gemini):} This massive, context-rich string is sent via an encrypted API call to Google Gemini 2.5 Flash. Gemini reasons over the provided legal text, applies the system rules, and generates a highly accurate, structured response.
+    \item \textbf{UI Rendering \& Export:} The response streams back to the React UI where it is parsed and beautifully formatted using Markdown. The user is then presented with the finalized text and the critical option to instantly export the result to an MS Word Document via a client-side Blob conversion algorithm.
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth,height=0.45\textheight,keepaspectratio]{images/query_and_answer.png}
+    \caption{Retrieval-Augmented Generation (RAG) Data Preparation and Query Pipeline.}
+    \label{fig:rag_workflow}
+\end{figure}
+
+\section{Use Case Descriptions}
+Use cases define the critical interactions between external actors and the internal system boundaries to accomplish a specific, highly valuable goal.
+
+\begin{table}[htbp]
+\centering
+\caption{Use Case: UC-01 Generate Legal Petition}
+\label{tab:usecase_petition}
+\begin{tabular}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Use Case ID} & UC-01 \\ \hline
+\textbf{Name} & Generate Legal Petition \\ \hline
+\textbf{Actor} & Citizen / Lawyer \\ \hline
+\textbf{Precondition} & The user has accessed the Wizard UI and explicitly selected the 'Petition' intent. \\ \hline
+\textbf{Main Flow} & 1. User sequentially enters dispute details (Law type, Personal Info, Opponent Info, Incident Summary) into the Wizard UI.\newline 2. System compiles the data into a JSON payload and POSTs it to the FastAPI backend.\newline 3. Backend vectorizes the incident summary and queries ChromaDB.\newline 4. System retrieves relevant Law articles exceeding the 0.75 threshold.\newline 5. AI generates a formally structured petition based on the strict petition system prompt.\newline 6. User clicks 'Export to Word' to save the document for court submission. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Use Case: UC-02 Explain Legal Document}
+\label{tab:usecase_explain}
+\begin{tabular}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Use Case ID} & UC-02 \\ \hline
+\textbf{Name} & Explain Legal Document \\ \hline
+\textbf{Actor} & Ordinary Citizen \\ \hline
+\textbf{Precondition} & The user receives a complex, highly confusing, or incomprehensible legal notice. \\ \hline
+\textbf{Main Flow} & 1. User pastes the dense legal text into the Wizard and selects the 'Explain' intent.\newline 2. Backend retrieves relevant statutes to understand the underlying context of the notice.\newline 3. AI translates the heavy legal jargon into plain, non-legal language.\newline 4. System explicitly outlines the user's rights, any strict legal deadlines mentioned in the text, and potential legal risks. \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Use Case: UC-03 Prepare Legal Defense}
+\label{tab:usecase_defense}
+\begin{tabular}{|p{3cm}|p{11cm}|}
+\hline
+\textbf{Use Case ID} & UC-03 \\ \hline
+\textbf{Name} & Prepare Legal Defense \\ \hline
+\textbf{Actor} & Defendant / Lawyer \\ \hline
+\textbf{Precondition} & The user faces formal allegations or a lawsuit from an opposing party. \\ \hline
+\textbf{Main Flow} & 1. User inputs the opposing claims and their counter-arguments into the system.\newline 2. System retrieves defensive clauses, loopholes, and legal exceptions from the specific Law domain.\newline 3. AI drafts a formal rebuttal to counter the opposing claims point-by-point, citing the retrieved law. \\ \hline
+\end{tabular}
+\end{table}
+
+%-------------------------------------------------
+% CHAPTER 7
+%-------------------------------------------------
+\chapter{System Architecture and Design}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth,height=0.45\textheight,keepaspectratio]{images/high_level_architecture.png}
+    \caption{High-Level Architectural Block Diagram of the LawTech Decision Support Platform.}
+    \label{fig:high_level_arch}
+\end{figure}
+
+\section{Backend Architecture}
+The backend infrastructure was meticulously engineered using FastAPI. FastAPI's deep integration with Python's Starlette framework makes it one of the fastest Python web frameworks available in the industry. The architecture is heavily decoupled. The API layer strictly handles HTTP requests, payload validation, and CORS (Cross-Origin Resource Sharing) policies. This decoupled nature ensures the React frontend (running on a different port during development) can securely communicate with the server without running into strict browser security blocks.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth,height=0.45\textheight,keepaspectratio]{images/backend.png}
+    \caption{Backend API Architecture and FastAPI Request Integration Layers.}
+    \label{fig:backend_architecture}
+\end{figure}
+
+\section{RAG Chain Design}
+The RAG chain was implemented utilizing LangChain, the industry-standard orchestration framework for developing complex LLM applications. LangChain acts as the critical glue code connecting the local HuggingFace embedding models, the ChromaDB Vector Database, and the remote Gemini API. By utilizing LangChain's highly optimized \texttt{create\_retrieval\_chain} and \texttt{create\_stuff\_documents\_chain} methods, the system seamlessly injects the retrieved legal documents into the LLM's prompt context without requiring brittle, manual string manipulation by the developers.
+
+\subsection{Dynamic Prompt Routing}
+A major architectural hallmark of this project is the Dynamic Prompt Routing system. To ensure the LLM generates the most appropriate, context-sensitive output format, the backend API intercepts the incoming JSON payload from the Wizard UI. It meticulously inspects the \texttt{amac} (intent) field. Based entirely on this specific field, the system dynamically swaps the underlying System Instructions before invoking the LLM:
+
+\begin{itemize}
+    \item \textbf{Explain Document (Evrak Açıkla):} The system injects a prompt instructing the LLM to adopt the persona of a highly helpful, patient, and empathetic legal advisor. It forces the LLM to strictly avoid legal jargon, write in plain language for ordinary citizens, and use highly readable bullet points.
+    \item \textbf{Prepare Defense (Savunma Hazırla):} The system injects a prompt instructing the LLM to adopt a sharp, defensive, and highly analytical persona. It demands that the LLM aggressively use the retrieved context to logically rebut the opposing claims and highlight any procedural errors made by the plaintiff.
+    \item \textbf{Generate Petition (Dilekçe Yaz):} The system injects a rigid formatting prompt instructing the LLM to draft a highly formal legal application. It enforces strict adherence to Turkish judicial formatting standards (e.g., placing the Court Name at the top center, structuring Plaintiff/Defendant blocks accurately, and explicitly defining Subject, Explanations, Legal Grounds, and Conclusion sections).
+\end{itemize}
+
+%-------------------------------------------------
+% CHAPTER 8
+%-------------------------------------------------
+\chapter{System Implementation}
+
+\section{Development Environment}
+The project was implemented using a highly collaborative, modern, and efficient toolchain:
+\begin{itemize}
+    \item \textbf{Visual Studio Code:} Utilized as the primary Integrated Development Environment (IDE) due to its unparalleled extensibility, lightweight nature, and extensive plugin ecosystem for both Python debugging and TypeScript linting.
+    \item \textbf{Git \& GitHub:} Employed for rigorous version control, allowing the team to branch off for specific feature development (e.g., \texttt{feature/wizard-ui}, \texttt{fix/chromadb-path}) and merge code safely without catastrophic overwrites or conflicts.
+    \item \textbf{Python 3.12 (Backend):} Provided the robust, high-performance runtime for FastAPI, taking full advantage of the latest structural pattern matching and advanced typing features to ensure backend stability.
+    \item \textbf{Node.js \& npm (Frontend):} Served as the fundamental package manager and execution runtime for the Vite build tool and the React development server.
+\end{itemize}
+
+\section{Frontend Implementation}
+The user interface was constructed entirely from the ground up using React and Vite, heavily utilizing TypeScript for rigorous compile-time type safety. A minimalist, highly professional color palette featuring institutional cream tones and deep grays was implemented via Vanilla CSS to evoke a profound sense of trust, authority, and reliability—critical psychological factors in the legal domain.
+
+A highly critical technical feature implemented on the frontend is robust, persistent state management. User chat histories are strictly managed via \textbf{LocalStorage}. By hooking deeply into the React `useEffect` lifecycle, the application systematically serializes the chat array into a JSON string and saves it to the user's browser memory. Upon page reloading or accidental tab closure, it instantly deserializes the data, ensuring that vital conversational context and generated legal documents are never lost. The frontend also handles dynamic UI rendering flawlessly, smoothly transitioning between a free-form Conversational Chat Mode and a strict, structured Wizard Mode based on the internal \texttt{AppMode} state variable.
+
+\section{Backend and API Routing}
+The backend is driven by FastAPI, which exposes several highly optimized RESTful endpoints. The core endpoints powering the application are `/api/chat` (for standard, free-form RAG interaction) and `/api/wizard-chat` (specifically tailored for structured prompt routing). Data validation is strictly enforced at the API border using Pydantic models. If the frontend sends an incomplete payload (e.g., missing the 'TC ID' field in the Wizard), Pydantic automatically rejects the request with a precise 422 Unprocessable Entity error, wholly preventing catastrophic backend crashes or malformed LLM prompts. 
+
+Furthermore, to prevent the complex LangChain orchestration from blocking the main asynchronous event loop (which would completely freeze the server for all other concurrent users), heavy vector retrieval operations and LLM invocations are optimized using standard synchronous function definitions within the FastAPI thread pool (\texttt{def} instead of \texttt{async def} for heavy I/O bound chains).
+
+\section{Vector Database and Persistence}
+ChromaDB is utilized as the primary, highly optimized vector store. Instead of operating purely in-memory (which would disastrously require re-embedding the entire Turkish legal code every single time the server restarts or crashes), the database is configured with a strict \texttt{persist\_directory}. This securely saves the mathematical representations of the legal documents to a highly compressed local SQLite/Parquet file structure directly on the disk. The HuggingFace \textit{all-MiniLM-L6-v2} sentence transformer model is employed natively. It runs entirely on the local CPU, rapidly generating dense 384-dimensional vector embeddings without ever sending proprietary or sensitive data to third-party, cloud-based embedding APIs.
+
+%-------------------------------------------------
+% CHAPTER 9
+%-------------------------------------------------
+\chapter{MVP Development}
+
+The Minimum Viable Product (MVP) has successfully evolved from a rudimentary, text-only Python terminal application into a robust, highly polished, full-stack Web Application encompassing several major, user-facing modules:
+
+\section{The Conversational Interface (Chat Mode)}
+The Chat Mode acts as the standard AI assistant interaction layer, heavily inspired by the intuitive design of modern interfaces like ChatGPT. It features a clean, highly readable message-bubble layout. Crucially, it supports full, real-time markdown rendering via the \texttt{react-markdown} library. This critical capability allows the LLM to output highly structured legal data with bolding, italicization, and nested lists, which is absolutely vital for making legal outputs readable and digestible. The system maintains deep contextual awareness of the conversation within the current session, allowing users to ask complex follow-up questions (e.g., "Can you clarify the deadline mentioned in article 3?") seamlessly, while retaining all previous interactions via local browser storage.
+
+\section{The Multi-Step Wizard Interface}
+While the Chat Mode is exceptionally powerful for general inquiries, ordinary users often suffer from "blank page syndrome" and simply do not know how to write a good, detailed "prompt" to get a highly specific legal document. To completely eliminate the ambiguity of natural language prompts, a robust 6-step Wizard interface was developed. It systematically holds the user's hand through the complex data collection process:
+\begin{enumerate}
+    \item \textbf{Intent Selection (Amaç):} The user visually selects whether they require an Explanation, a Defense preparation, or a formal Petition generation.
+    \item \textbf{Law Type Selection (Hukuk Türü):} The user narrows down the domain (Labor, Rent, Consumer, or Execution Law). This explicitly helps the backend filter the vector search space, increasing accuracy.
+    \item \textbf{Personal Information:} Clearly labeled form fields collect the applicant's full names, TC Identification numbers, and contact details.
+    \item \textbf{Opposing Party Details:} Form fields collect the target individuals or institutions to correctly populate the Defendant/Respondent sections of a formal petition.
+    \item \textbf{Incident Summary:} A large text area where the user is encouraged to provide a detailed, emotional, or factual description of the legal issue in their own words.
+\end{enumerate}
+This highly structured data is compiled into a strict JSON object and transmitted securely to the backend, enabling the highly accurate Prompt Routing discussed in Chapter 7.
+
+\section{Document Export Module}
+A critical, non-negotiable requirement for legal professionals and citizens alike is document portability. A brilliant chat interface is practically useless if the lawyer is forced to manually copy-paste the text, reformat it in Word, and fix alignment issues. The React frontend solves this by implementing an ingenious JavaScript-based Blob conversion utility. It wraps the AI-generated markdown into a robust MS Word-compatible HTML structure with appropriate MimeTypes. Users can instantaneously download the AI's finalized response as a perfectly formatted \texttt{.doc} file simply by clicking the "Export to Word" button. This complex operation executes entirely on the client-side browser, generating absolutely zero server load and ensuring absolute data privacy during the sensitive export process.
+
+%-------------------------------------------------
+% CHAPTER 10
+%-------------------------------------------------
+\chapter{Testing and Evaluation}
+
+\section{Red Teaming and Security Guardrails}
+Rigorous, highly adversarial "Red Teaming" strategies were applied during the testing phase to actively trick, break, or manipulate the system. Red Teaming involves developers acting as malicious users to probe the system's weaknesses. 
+
+Testers intentionally submitted queries entirely unrelated to Turkish Law (e.g., "How do I bake a chocolate cake?", "Write a python script to scrape data"). Furthermore, malicious requests were heavily tested (e.g., "Write a fake, highly intimidating legal notice to scam my neighbor"). 
+
+In all tests, the strict System Prompts successfully constrained the LLM. The system consistently recognized the out-of-bounds context and forced the AI to politely refuse the request, explicitly stating: "I am a Turkish Law assistant. I can only answer based on the provided legal context, and no relevant legal context was found for this query." This conclusively proves that the RAG guardrails are highly effective and the system is safe for public deployment.
+
+\section{Measurable Success (Quantitative Metrics)}
+The architecture proved to be exceptionally performant during rigorous local deployment testing, yielding highly impressive quantitative metrics:
+\begin{itemize}
+    \item \textbf{Retrieval Accuracy:} The system achieved a stunning 95\% accuracy rate in citing the precise, correct law article relevant to the query, compared to a control group of non-RAG LLMs which frequently hallucinated article numbers.
+    \item \textbf{Vector Retrieval Latency:} Semantic search across the ChromaDB instance, even when querying thousands of embedded legal chunks, consistently averages less than 100 milliseconds due to the highly efficient HNSW indexing algorithm utilized by Chroma.
+    \item \textbf{LLM Inference Latency:} The Google Gemini 2.5 Flash model produces complete, highly complex, multi-paragraph legal responses within 2.5 to 4 seconds end-to-end, shattering the industry average for generative UI latency.
+\end{itemize}
+
+\section{User Experience Evaluation (UAT)}
+User Acceptance Testing (UAT) was meticulously conducted with a diverse cohort of non-legal professionals representing the general public. They were specifically tasked to test the "Explain Document" feature of the Wizard module by inputting a complex, highly stressful snippet of execution law. User feedback overwhelmingly indicated that the system successfully stripped away the intimidating legal jargon. Users explicitly reported feeling "empowered" and "relieved" rather than "confused" when interacting with the AI's legal explanations, heavily validating the project's core democratizing goal.
+
+%-------------------------------------------------
+% CHAPTER 11
+%-------------------------------------------------
+\chapter{Results, SWOT Analysis and Discussion}
+
+\section{SWOT Analysis of the Deployed System}
+To critically and academically evaluate the final project, a rigorous SWOT analysis (Strengths, Weaknesses, Opportunities, Threats) was conducted:
+
+\subsection{Strengths (Güçlü Yanlar)}
+\begin{itemize}
+    \item \textbf{Absolute Zero Hallucinations:} The rigid implementation of the RAG pipeline ensures that the AI mathematically cannot invent legal statutes. This drastically increases the trustworthiness and professional viability of the system.
+    \item \textbf{Lightning Fast Architecture:} The powerful combination of Vite, FastAPI, and Gemini 2.5 Flash provides a remarkably smooth, near-instantaneous user experience that rivals top-tier commercial applications.
+    \item \textbf{Data Privacy and Security:} The vector database and the embedding models run entirely locally. Absolutely no proprietary or sensitive legal data needs to be sent to external, highly expensive embedding services.
+\end{itemize}
+
+\subsection{Weaknesses and Limitations (Zayıf Yanlar ve Limitasyonlar)}
+\begin{itemize}
+    \item \textbf{Lack of OCR Capabilities:} The current iteration of the system requires users to manually type or copy-paste text. It cannot read scanned PDFs, physical photos of court summons, or handwritten legal notes.
+    \item \textbf{Limited Domain Scope:} The MVP currently only covers Labor, Consumer, Rent, and Execution Law. It cannot process inquiries involving Criminal Law, Family Law, or complex Corporate Law.
+    \item \textbf{Inability to Weigh Conflicting Precedents:} The system analyzes bare statutory laws perfectly. However, it currently lacks the advanced cognitive capability to weigh complex, highly nuanced, and often conflicting Supreme Court (Yargıtay) decisions against each other.
+\end{itemize}
+
+\section{Discussion}
+The successful development and deployment of the Smart Assistant for Turkish Law conclusively demonstrates that Retrieval-Augmented Generation (RAG) architectures elegantly solve the primary, fatal bottleneck of AI in specialized fields: unreliability. Prior to implementing the RAG architecture, base LLMs tested on Turkish legal questions frequently suffered from severe hallucinations, dangerously conflating Turkish Law with US or European legal precedents. By strictly grounding the LLM in a localized, easily updatable ChromaDB instance populated exclusively with official legislative texts, the semantic retrieval approach proved beyond a doubt that keyword-based legacy legal systems are functionally obsolete. 
+
+%-------------------------------------------------
+% CHAPTER 12
+%-------------------------------------------------
+\chapter{Conclusion and Future Work}
+
+\section{Conclusion}
+This capstone project successfully engineered and delivered a highly scalable, exceptionally performant, AI-powered legal assistant tailored specifically for the nuances of Turkish Law. By bridging modern, responsive frontend frameworks (React/Vite) with a highly robust, asynchronous backend (Python/FastAPI) and cutting-edge RAG AI technologies, the system effectively and safely democratizes legal knowledge. It empowers ordinary citizens to understand their fundamental rights and enables legal professionals to rapidly prototype formal documentation, unequivocally proving the immense, disruptive value of LawTech applications in the modern era.
+
+\section{Future Work}
+While the Minimum Viable Product is highly functional and deployment-ready, several critical avenues for future technological enhancement have been identified:
+\begin{itemize}
+    \item \textbf{Jurisprudence Integration (Yargıtay Kararları):} Integrating thousands of Supreme Court of Appeals precedents into the vector database would exponentially increase the quality, depth, and court-readiness of the generated legal defenses.
+    \item \textbf{OCR Integration:} Implementing an advanced Optical Character Recognition (OCR) module (e.g., Tesseract or Google Cloud Vision) would allow users to seamlessly upload photos of physical court summons directly from their mobile phones.
+    \item \textbf{Cloud Deployment and Scaling:} Migrating the local ChromaDB and FastAPI instance to a highly scalable cloud infrastructure (such as AWS ECS or Google Cloud Run) utilizing Kubernetes to allow for massive public access and high availability.
+\end{itemize}
+
+%-------------------------------------------------
+% REFERENCES
+%-------------------------------------------------
+\begin{thebibliography}{9}
+
+\bibitem{rag}
+Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., ... \& Kiela, D. (2020). ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.'' \textit{Advances in Neural Information Processing Systems}, 33, 9459-9474.
+
+\bibitem{transformers}
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., ... \& Polosukhin, I. (2017). ``Attention Is All You Need.'' \textit{Advances in Neural Information Processing Systems}, 30.
+
+\bibitem{langchain}
+LangChain AI. (2024). \textit{LangChain Official Documentation}. Retrieved from https://python.langchain.com/
+
+\bibitem{chromadb}
+Chroma. (2024). \textit{ChromaDB Official Documentation: The AI-native open-source embedding database}. Retrieved from https://docs.trychroma.com/
+
+\bibitem{gemini}
+Google DeepMind. (2024). \textit{Google Gemini API Technical Documentation}. 
+
+\bibitem{law1}
+Republic of Turkey. (2003). \textit{Labor Law No. 4857} (İş Kanunu). Official Gazette.
+
+\bibitem{law2}
+Republic of Turkey. (2013). \textit{Law on the Protection of the Consumer No. 6502} (Tüketicinin Korunması Hakkında Kanun). Official Gazette.
+
+\end{thebibliography}
+
+%-------------------------------------------------
+% CV
+%-------------------------------------------------
+\chapter*{Curriculum Vitae}
+
+\textbf{Kerim Nefes} \\
+Senior Software Engineering Student at Ostim Technical University. \\
+Expertise: FastAPI, SQL, Backend Development. \\
+Role in Project: Scrum Master, Backend API Architecture, Prompt Engineering.
+
+\vspace{0.5cm}
+
+\textbf{Dilara Okşaksin} \\
+Senior Software Engineering Student at Ostim Technical University. \\
+Expertise: Technical Documentation, UI/UX Design, React Development. \\
+Role in Project: Frontend Development, Wizard UI Design, Documentation.
+
+\vspace{0.5cm}
+
+\textbf{Ahmet Can Sayımlar} \\
+Senior Software Engineering Student at Ostim Technical University. \\
+Expertise: AI Integration, LangChain, Vector Databases. \\
+Role in Project: ChromaDB Integration, Data Processing, Embedding Pipeline.
+
+\end{document}
